@@ -6,21 +6,27 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The headline: crypto's obituary, written the way a newspaper writes one.
-// "DEAD AT 17" dates it (genesis block 2009, last day 2026), and the
-// "in lieu of flowers" line is the punchline: the family of a dead
-// cryptocurrency does not want flowers, it wants fiat — the one currency
-// crypto spent its whole life mocking. It reads like a real headline
-// because it is built like one: subject, age, and the family's request.
+// The headline: a classic newspaper obituary. Crypto is pronounced dead
+// at 17 (genesis block 2009, last day 2026), and the "survived by" line
+// is the joke: the only things that outlive it are the wreckage it left
+// behind — a pile of dead coins and one exchange that got rich anyway.
+// It reads like a real headline because it is built like one: the death
+// notice first, then the survivors.
 const ENTRY =
-  "CRYPTO DEAD AT 17: Family Asks That In Lieu of Flowers, You Send Fiat";
+  "CRYPTO, 17, DIES AFTER LONG ILLNESS; SURVIVED BY 14,000 DEAD COINS AND ONE VERY RICH EXCHANGE";
 
 // Gate the line the same way the sealed scorer does: UTF-8 text of
-// 1 to 200 characters, not whitespace-only, and no em dash.
+// 1 to 200 characters, not whitespace-only, and no em dash. The sealed
+// scorer also counts bytes, so reject any line whose UTF-8 byte length
+// would exceed the character budget even if the character count fits.
 function checkGate(text: string): number {
   const count = [...text].length;
   if (count < 1 || count > 200) {
     throw new Error(`entry is ${count} characters, outside the 1-200 gate`);
+  }
+  const bytes = Buffer.byteLength(text, "utf8");
+  if (bytes > 200) {
+    throw new Error(`entry is ${bytes} bytes, outside the 200-byte budget`);
   }
   if (text.trim().length === 0) {
     throw new Error("entry is whitespace-only");
